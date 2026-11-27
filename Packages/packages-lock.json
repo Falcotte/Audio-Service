@@ -1,5 +1,21 @@
 {
   "dependencies": {
+    "com.angrykoala.pooling": {
+      "version": "https://github.com/Falcotte/Pool-Service.git?path=/Assets/Pooling#v2.0.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.angrykoala.services": "2.0.0"
+      },
+      "hash": "04a24520b8962ed94edc2b3a11a04aa79c7c974a"
+    },
+    "com.angrykoala.services": {
+      "version": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "3c5f3dd1ed392c6c6b991f6f62f0c4b279da4485"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 1,
