@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using AngryKoala.Pooling;
 using AngryKoala.Services;
 using UnityEngine;
+using UnityEngine.Audio;
+using Object = UnityEngine.Object;
 
 namespace AngryKoala.Audio
 {
@@ -10,8 +12,8 @@ namespace AngryKoala.Audio
     {
         [SerializeField] private AudioVoice _voicePrefab;
         [SerializeField] [Min(1)] private int _maximumVoices = 32;
-        [SerializeField] private UnityEngine.Audio.AudioMixerGroup _masterMixerGroup;
-        [SerializeField] private UnityEngine.Audio.AudioMixerGroup _sfxMixerGroup;
+        [SerializeField] private AudioMixerGroup _masterMixerGroup;
+        [SerializeField] private AudioMixerGroup _sfxMixerGroup;
 
         private readonly ChannelVolumes _channelVolumes = new();
         private readonly CuePicker _cuePicker = new();
@@ -131,7 +133,7 @@ namespace AngryKoala.Audio
         internal void Configure(AudioVoice voicePrefab, int maximumVoices)
         {
             _voicePrefab = voicePrefab;
-            _maximumVoices = maximumVoices;
+            _maximumVoices = Mathf.Max(1, maximumVoices);
         }
 
         #region Internal Methods
@@ -174,9 +176,9 @@ namespace AngryKoala.Audio
                 return AudioHandle.None;
             }
 
-            voice.Begin(cue, clip, _cuePicker.PickVolume(cue), _cuePicker.PickPitch(cue), GetMixerGroup(cue.Channel));
+            voice.Begin(cue, clip, _cuePicker.PickVolume(cue), _cuePicker.PickPitch(cue), GetMixerGroup(cue.Channel),
+                _channelVolumes.GetOutputVolume(cue.Channel));
             voice.FollowTarget = followTarget;
-            ApplyOutputVolume(voice);
 
             RemoveEntries(voice);
             _activeVoices.Add(new ActiveVoice(voice, voice.PlayId));
@@ -189,7 +191,7 @@ namespace AngryKoala.Audio
 
         private void EnsurePoolService()
         {
-            if (_poolService != null)
+            if (_poolService is Object poolServiceObject && poolServiceObject != null)
             {
                 return;
             }
@@ -300,7 +302,7 @@ namespace AngryKoala.Audio
             voice.ApplyOutputVolume(_channelVolumes.GetOutputVolume(voice.Cue.Channel));
         }
 
-        private UnityEngine.Audio.AudioMixerGroup GetMixerGroup(AudioChannel channel)
+        private AudioMixerGroup GetMixerGroup(AudioChannel channel)
         {
             if (channel == AudioChannel.Sfx && _sfxMixerGroup != null)
             {
@@ -385,16 +387,6 @@ namespace AngryKoala.Audio
             _lastPlayTimes.Clear();
         }
 
-        #region Utility
-
-        private static bool IsCurrent(ActiveVoice activeVoice)
-        {
-            AudioVoice voice = activeVoice.Voice;
-            return voice != null && voice.IsInUse && voice.PlayId == activeVoice.PlayId;
-        }
-
-        #endregion
-
         private readonly struct ActiveVoice
         {
             public AudioVoice Voice { get; }
@@ -406,5 +398,15 @@ namespace AngryKoala.Audio
                 PlayId = playId;
             }
         }
+
+        #region Utility
+
+        private static bool IsCurrent(ActiveVoice activeVoice)
+        {
+            AudioVoice voice = activeVoice.Voice;
+            return voice != null && voice.IsInUse && voice.PlayId == activeVoice.PlayId;
+        }
+
+        #endregion
     }
 }

@@ -1,5 +1,6 @@
 using AngryKoala.Pooling;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace AngryKoala.Audio
 {
@@ -39,8 +40,8 @@ namespace AngryKoala.Audio
             Fade.Reset();
         }
 
-        internal void Begin(AudioCue cue, AudioClip clip, float volume, float pitch,
-            UnityEngine.Audio.AudioMixerGroup mixerGroup)
+        internal void Begin(AudioCue cue, AudioClip clip, float volume, float pitch, AudioMixerGroup mixerGroup,
+            float channelOutputVolume)
         {
             if (Source == null)
             {
@@ -63,7 +64,7 @@ namespace AngryKoala.Audio
             Source.maxDistance = cue.MaximumDistance;
             Source.ignoreListenerPause = cue.IgnorePause;
             Source.outputAudioMixerGroup = mixerGroup;
-            Source.volume = volume;
+            ApplyOutputVolume(channelOutputVolume);
             Source.Play();
         }
 

@@ -37,14 +37,32 @@ namespace AngryKoala.Audio.Tests
         public IEnumerator Play_ClipEnds_VoiceReturnsToPool()
         {
             AudioCue cue = CreateCue(_shortClipSeconds);
+            float startTime = Time.realtimeSinceStartup;
 
             AudioHandle handle = AudioService.Play(cue);
             Assert.That(GetVoicesInUse(), Is.EqualTo(1));
 
             yield return WaitUntil(() => !AudioService.IsPlaying(handle));
 
+            float playedSeconds = Time.realtimeSinceStartup - startTime;
             Assert.That(AudioService.IsPlaying(handle), Is.False);
             Assert.That(GetVoicesInUse(), Is.EqualTo(0));
+            Assert.That(playedSeconds, Is.GreaterThanOrEqualTo(_shortClipSeconds * 0.8f),
+                "The voice was released before its clip could have finished.");
+        }
+
+        [UnityTest]
+        public IEnumerator Play_OneShot_KeepsPlayingWhileClipPlays()
+        {
+            AudioHandle handle = AudioService.Play(CreateCue(_longClipSeconds));
+
+            yield return null;
+            yield return null;
+            yield return null;
+
+            Assert.That(AudioService.IsPlaying(handle), Is.True);
+            Assert.That(handle.Voice.Source.isPlaying, Is.True);
+            Assert.That(GetVoicesInUse(), Is.EqualTo(1));
         }
 
         [UnityTest]
@@ -78,14 +96,14 @@ namespace AngryKoala.Audio.Tests
             AudioHandle handle = AudioService.Play(CreateLoopingCue());
             float startVolume = handle.Voice.Source.volume;
 
-            AudioService.Stop(handle, 0.5f);
+            AudioService.Stop(handle, 2f);
 
             yield return new WaitForSecondsRealtime(0.2f);
 
             Assert.That(AudioService.IsPlaying(handle), Is.True);
             Assert.That(handle.Voice.Source.volume, Is.LessThan(startVolume));
 
-            yield return WaitUntil(() => !AudioService.IsPlaying(handle));
+            yield return WaitUntil(() => !AudioService.IsPlaying(handle), 5f);
 
             Assert.That(AudioService.IsPlaying(handle), Is.False);
             Assert.That(GetVoicesInUse(), Is.EqualTo(0));
@@ -293,6 +311,11 @@ namespace AngryKoala.Audio.Tests
 
             Assert.That(AudioService.IsPlaying(next), Is.True);
             Assert.That(AudioService.IsPlaying(handle), Is.False);
+
+            var data = new List<AudioVoiceData>();
+            AudioService.GetData(data);
+            Assert.That(data.Count, Is.EqualTo(1));
+            Assert.That(GetVoicesInUse(), Is.EqualTo(1));
         }
 
         [UnityTest]

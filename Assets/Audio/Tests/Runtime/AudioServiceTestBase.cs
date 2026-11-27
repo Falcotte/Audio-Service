@@ -28,10 +28,10 @@ namespace AngryKoala.Audio.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            AssertUnityAudioIsAvailable();
+
             _listenerObject = new GameObject("Test Listener");
             _listenerObject.AddComponent<AudioListener>();
-
-            AssertUnityAudioIsAvailable();
 
             _poolServiceObject = new GameObject("Test Pool Service");
             PoolService = _poolServiceObject.AddComponent<PoolService>();
@@ -138,9 +138,9 @@ namespace AngryKoala.Audio.Tests
             return inUseCount;
         }
 
-        protected static IEnumerator WaitUntil(Func<bool> condition)
+        protected static IEnumerator WaitUntil(Func<bool> condition, float timeoutSeconds = _waitTimeoutSeconds)
         {
-            float endTime = Time.realtimeSinceStartup + _waitTimeoutSeconds;
+            float endTime = Time.realtimeSinceStartup + timeoutSeconds;
 
             while (!condition() && Time.realtimeSinceStartup < endTime)
             {
