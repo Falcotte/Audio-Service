@@ -127,6 +127,121 @@ namespace AngryKoala.Audio.Tests
         }
 
         [UnityTest]
+        public IEnumerator PlayMusic_QuickSwitches_KeepFadingTheOutgoingTrack()
+        {
+            AudioCue first = CreateLoopingCue();
+            AudioCue second = CreateLoopingCue();
+            AudioCue third = CreateLoopingCue();
+
+            AudioService.PlayMusic(first, 0f);
+            AudioSource firstSource = GetPlayingMusicSources()[0];
+            AudioService.PlayMusic(second, _crossfadeSeconds);
+            yield return null;
+
+            AudioService.PlayMusic(third, _crossfadeSeconds);
+
+            Assert.That(firstSource.isPlaying, Is.True, "The loud outgoing track was cut instead of faded.");
+            Assert.That(firstSource.clip, Is.SameAs(first.Clips[0]));
+            Assert.That(firstSource.volume, Is.GreaterThan(0.5f));
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(third));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayMusic_BackToFadingCue_FadesItBackInWithoutRestart()
+        {
+            AudioCue first = CreateLoopingCue();
+            AudioCue second = CreateLoopingCue();
+            AudioService.PlayMusic(first, 0f);
+            AudioSource firstSource = GetPlayingMusicSources()[0];
+
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            AudioService.PlayMusic(second, _crossfadeSeconds);
+            yield return new WaitForSecondsRealtime(0.2f);
+            float timeBeforeReturn = firstSource.time;
+
+            AudioService.PlayMusic(first, _crossfadeSeconds);
+
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(first));
+            Assert.That(firstSource.isPlaying, Is.True);
+            Assert.That(firstSource.time, Is.GreaterThanOrEqualTo(timeBeforeReturn), "The track restarted.");
+
+            yield return WaitUntil(() => GetPlayingMusicSources().Count == 1, _crossfadeSeconds + 3f);
+
+            List<AudioSource> playing = GetPlayingMusicSources();
+            Assert.That(playing.Count, Is.EqualTo(1));
+            Assert.That(playing[0], Is.SameAs(firstSource));
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(first));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayMusic_AfterStopMusic_FadesSameCueBackIn()
+        {
+            AudioCue cue = CreateLoopingCue();
+            AudioService.PlayMusic(cue, 0f);
+            AudioSource source = GetPlayingMusicSources()[0];
+
+            AudioService.StopMusic(_crossfadeSeconds);
+            yield return new WaitForSecondsRealtime(0.2f);
+
+            AudioService.PlayMusic(cue, _crossfadeSeconds);
+
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(cue));
+
+            yield return new WaitForSecondsRealtime(_crossfadeSeconds + 0.5f);
+
+            List<AudioSource> playing = GetPlayingMusicSources();
+            Assert.That(playing.Count, Is.EqualTo(1));
+            Assert.That(playing[0], Is.SameAs(source));
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(cue));
+        }
+
+        [UnityTest]
+        public IEnumerator StopMusic_ZeroFadeDuringCrossfade_StopsBothTracks()
+        {
+            AudioService.PlayMusic(CreateLoopingCue(), 0f);
+            AudioService.PlayMusic(CreateLoopingCue(), _crossfadeSeconds);
+            Assert.That(GetPlayingMusicSources().Count, Is.EqualTo(2));
+
+            AudioService.StopMusic(0f);
+
+            Assert.That(GetPlayingMusicSources().Count, Is.EqualTo(0));
+            Assert.That(AudioService.CurrentMusic, Is.Null);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator StopMusic_ShortFadeDuringLongCrossfade_StopsBothTracksSoon()
+        {
+            AudioService.PlayMusic(CreateLoopingCue(), 0f);
+            AudioService.PlayMusic(CreateLoopingCue(), 10f);
+
+            AudioService.StopMusic(0.3f);
+
+            yield return WaitUntil(() => GetPlayingMusicSources().Count == 0, 3f);
+
+            Assert.That(GetPlayingMusicSources().Count, Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayMusic_CueDestroyedWhilePlaying_NextCueReplacesIt()
+        {
+            AudioCue first = CreateLoopingCue();
+            AudioService.PlayMusic(first, 0f);
+            AudioSource firstSource = GetPlayingMusicSources()[0];
+            UnityEngine.Object.DestroyImmediate(first);
+
+            AudioCue second = CreateLoopingCue();
+            AudioService.PlayMusic(second, 0f);
+            yield return null;
+
+            List<AudioSource> playing = GetPlayingMusicSources();
+            Assert.That(playing.Count, Is.EqualTo(1));
+            Assert.That(playing[0], Is.Not.SameAs(firstSource));
+            Assert.That(AudioService.CurrentMusic, Is.SameAs(second));
+        }
+
+        [UnityTest]
         public IEnumerator StopMusic_WithFade_ClearsCurrentMusicThenStops()
         {
             AudioService.PlayMusic(CreateLoopingCue(), 0f);

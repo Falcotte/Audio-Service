@@ -6,6 +6,7 @@ namespace AngryKoala.Audio
     {
         public float Current { get; private set; } = 1f;
         public bool HasReachedTarget => Mathf.Approximately(Current, _target);
+        public float RemainingSeconds => _speed > 0f ? Mathf.Abs(_target - Current) / _speed : 0f;
 
         private float _target = 1f;
         private float _speed;

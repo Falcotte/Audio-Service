@@ -11,6 +11,8 @@ namespace AngryKoala.Audio
         AudioHandle Play(AudioCue cue, Transform followTarget);
         bool IsPlaying(AudioHandle handle);
         void Stop(AudioHandle handle, float fadeSeconds = 0f);
+
+        /// <summary>Stops every sound effect. Music keeps playing; stop it with StopMusic.</summary>
         void StopAll(float fadeSeconds = 0f);
 
         AudioCue CurrentMusic { get; }
