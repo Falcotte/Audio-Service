@@ -25,6 +25,7 @@ namespace AngryKoala.Audio
 
         private IPoolService _poolService;
         private MusicPlayer _musicPlayer;
+        private bool _isPausedByService;
 
         protected override void Awake()
         {
@@ -122,6 +123,18 @@ namespace AngryKoala.Audio
         public void StopMusic(float fadeSeconds = 1f)
         {
             _musicPlayer.Stop(fadeSeconds);
+        }
+
+        public void Pause()
+        {
+            _isPausedByService = true;
+            AudioListener.pause = true;
+        }
+
+        public void Resume()
+        {
+            _isPausedByService = false;
+            AudioListener.pause = false;
         }
 
         public float GetVolume(AudioChannel channel)
@@ -287,7 +300,7 @@ namespace AngryKoala.Audio
 
         private void StopVoice(AudioVoice voice, float fadeSeconds)
         {
-            if (fadeSeconds <= 0f)
+            if (fadeSeconds <= 0f || IsHeldByPause(voice.Source))
             {
                 RemoveEntries(voice);
                 _poolService.Return(voice);
@@ -384,6 +397,13 @@ namespace AngryKoala.Audio
                 }
 
                 AudioVoice voice = activeVoice.Voice;
+
+                if (IsHeldByPause(voice.Source))
+                {
+                    ApplyOutputVolume(voice);
+                    continue;
+                }
+
                 voice.Fade.Tick(deltaTime);
 
                 if (voice.StopWhenFaded && voice.Fade.HasReachedTarget)
@@ -435,6 +455,11 @@ namespace AngryKoala.Audio
         {
             base.OnDestroy();
 
+            if (_isPausedByService)
+            {
+                Resume();
+            }
+
             _activeVoices.Clear();
             _lastPlayTimes.Clear();
         }
@@ -457,6 +482,11 @@ namespace AngryKoala.Audio
         {
             AudioVoice voice = activeVoice.Voice;
             return voice != null && voice.IsInUse && voice.PlayId == activeVoice.PlayId;
+        }
+
+        internal static bool IsHeldByPause(AudioSource source)
+        {
+            return AudioListener.pause && !source.ignoreListenerPause;
         }
 
         #endregion

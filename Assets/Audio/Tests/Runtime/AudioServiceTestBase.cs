@@ -64,6 +64,7 @@ namespace AngryKoala.Audio.Tests
             }
 
             _createdObjects.Clear();
+            AudioListener.pause = false;
             AudioService = null;
             PoolService = null;
 

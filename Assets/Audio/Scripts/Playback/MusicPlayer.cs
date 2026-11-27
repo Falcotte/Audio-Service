@@ -101,6 +101,12 @@ namespace AngryKoala.Audio
                     continue;
                 }
 
+                if (AudioService.IsHeldByPause(deck.Source))
+                {
+                    deck.ApplyOutputVolume(outputVolume);
+                    continue;
+                }
+
                 deck.Fade.Tick(deltaTime);
 
                 if (deck.StopWhenFaded && deck.Fade.HasReachedTarget)
@@ -179,7 +185,7 @@ namespace AngryKoala.Audio
 
         private static void FadeOut(Deck deck, float fadeSeconds)
         {
-            if (fadeSeconds <= 0f)
+            if (fadeSeconds <= 0f || AudioService.IsHeldByPause(deck.Source))
             {
                 deck.Clear();
                 return;

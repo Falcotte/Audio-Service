@@ -22,6 +22,11 @@ namespace AngryKoala.Audio
 
         void StopMusic(float fadeSeconds = 1f);
 
+        /// <summary>Pauses every sound effect and the music through AudioListener.pause, except cues marked Ignore Pause.</summary>
+        void Pause();
+
+        void Resume();
+
         float GetVolume(AudioChannel channel);
         void SetVolume(AudioChannel channel, float volume);
         bool IsMuted(AudioChannel channel);
