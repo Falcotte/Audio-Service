@@ -10,9 +10,10 @@ namespace AngryKoala.Audio
         public float Volume { get; }
         public float Time { get; }
         public bool IsLooping { get; }
+        public bool IsMusic { get; }
 
         internal AudioVoiceData(AudioCue cue, AudioClip clip, AudioChannel channel, float volume, float time,
-            bool isLooping)
+            bool isLooping, bool isMusic)
         {
             Cue = cue;
             Clip = clip;
@@ -20,6 +21,7 @@ namespace AngryKoala.Audio
             Volume = volume;
             Time = time;
             IsLooping = isLooping;
+            IsMusic = isMusic;
         }
     }
 }

@@ -13,7 +13,10 @@ namespace AngryKoala.Audio
         [SerializeField] private AudioVoice _voicePrefab;
         [SerializeField] [Min(1)] private int _maximumVoices = 32;
         [SerializeField] private AudioMixerGroup _masterMixerGroup;
+        [SerializeField] private AudioMixerGroup _musicMixerGroup;
         [SerializeField] private AudioMixerGroup _sfxMixerGroup;
+
+        public AudioCue CurrentMusic => _musicPlayer.CurrentCue;
 
         private readonly ChannelVolumes _channelVolumes = new();
         private readonly CuePicker _cuePicker = new();
@@ -21,6 +24,14 @@ namespace AngryKoala.Audio
         private readonly Dictionary<AudioCue, float> _lastPlayTimes = new();
 
         private IPoolService _poolService;
+        private MusicPlayer _musicPlayer;
+
+        protected override void Awake()
+        {
+            base.Awake();
+
+            _musicPlayer = new MusicPlayer(transform);
+        }
 
         private void Start()
         {
@@ -83,6 +94,36 @@ namespace AngryKoala.Audio
             }
         }
 
+        public void PlayMusic(AudioCue cue, float crossfadeSeconds = 1f)
+        {
+            if (cue == null)
+            {
+                throw new ArgumentNullException(nameof(cue));
+            }
+
+            if (cue == _musicPlayer.CurrentCue)
+            {
+                return;
+            }
+
+            AudioClip clip = _cuePicker.PickClip(cue);
+
+            if (clip == null)
+            {
+                Debug.LogWarning($"Cannot play cue {cue.name}: it has no clips.", cue);
+                return;
+            }
+
+            _musicPlayer.Play(cue, clip, _cuePicker.PickVolume(cue), _cuePicker.PickPitch(cue),
+                GetMixerGroup(AudioChannel.Music), crossfadeSeconds,
+                _channelVolumes.GetOutputVolume(AudioChannel.Music));
+        }
+
+        public void StopMusic(float fadeSeconds = 1f)
+        {
+            _musicPlayer.Stop(fadeSeconds);
+        }
+
         public float GetVolume(AudioChannel channel)
         {
             return _channelVolumes.GetVolume(channel);
@@ -126,8 +167,10 @@ namespace AngryKoala.Audio
                 AudioVoice voice = activeVoice.Voice;
                 AudioSource source = voice.Source;
                 results.Add(new AudioVoiceData(voice.Cue, source.clip, voice.Cue.Channel, source.volume, source.time,
-                    source.loop));
+                    source.loop, false));
             }
+
+            _musicPlayer.AddData(results);
         }
 
         internal void Configure(AudioVoice voicePrefab, int maximumVoices)
@@ -286,6 +329,8 @@ namespace AngryKoala.Audio
 
         private void ApplyOutputVolumes()
         {
+            _musicPlayer.ApplyOutputVolume(_channelVolumes.GetOutputVolume(AudioChannel.Music));
+
             for (int i = 0; i < _activeVoices.Count; i++)
             {
                 ActiveVoice activeVoice = _activeVoices[i];
@@ -309,12 +354,19 @@ namespace AngryKoala.Audio
                 return _sfxMixerGroup;
             }
 
+            if (channel == AudioChannel.Music && _musicMixerGroup != null)
+            {
+                return _musicMixerGroup;
+            }
+
             return _masterMixerGroup;
         }
 
         private void Update()
         {
             float deltaTime = Time.unscaledDeltaTime;
+
+            _musicPlayer.Update(deltaTime, _channelVolumes.GetOutputVolume(AudioChannel.Music));
 
             for (int i = _activeVoices.Count - 1; i >= 0; i--)
             {

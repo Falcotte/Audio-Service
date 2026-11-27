@@ -13,6 +13,13 @@ namespace AngryKoala.Audio
         void Stop(AudioHandle handle, float fadeSeconds = 0f);
         void StopAll(float fadeSeconds = 0f);
 
+        AudioCue CurrentMusic { get; }
+
+        /// <summary>Music always plays on the Music channel, whatever the cue's channel; playing the cue that is already playing does nothing.</summary>
+        void PlayMusic(AudioCue cue, float crossfadeSeconds = 1f);
+
+        void StopMusic(float fadeSeconds = 1f);
+
         float GetVolume(AudioChannel channel);
         void SetVolume(AudioChannel channel, float volume);
         bool IsMuted(AudioChannel channel);
