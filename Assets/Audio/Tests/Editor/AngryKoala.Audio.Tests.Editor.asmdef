@@ -1,0 +1,26 @@
+{
+    "name": "AngryKoala.Audio.Tests.Editor",
+    "rootNamespace": "AngryKoala.Audio.Tests",
+    "references": [
+        "AngryKoala.Audio",
+        "AngryKoala.Pooling",
+        "AngryKoala.Services",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
