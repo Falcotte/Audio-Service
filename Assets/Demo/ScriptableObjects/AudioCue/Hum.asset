@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee2fb7f4492ef45806f9ca944f52f8, type: 3}
+  m_Name: Hum
+  m_EditorClassIdentifier: AngryKoala.Audio::AngryKoala.Audio.AudioCue
+  _clips:
+  - {fileID: 8300000, guid: 558a7c11fb37c7e478fb970b3fc04348, type: 3}
+  _channel: 2
+  _volume: 1
+  _volumeVariation: 0
+  _pitch: 1
+  _pitchVariation: 0
+  _loop: 1
+  _spatialBlend: 1
+  _minimumDistance: 1
+  _maximumDistance: 20
+  _ignorePause: 0
+  _maximumInstances: 0
+  _minimumInterval: 0
