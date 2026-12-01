@@ -1,0 +1,14 @@
+{
+  "name": "com.angrykoala.audio",
+  "version": "1.0.0",
+  "displayName": "Angry Koala Audio",
+  "description": "An audio service for Unity: sound effects from pooled voices described by cue assets, music with crossfades, channel volumes and pause.",
+  "unity": "6000.3",
+  "author": {
+    "name": "Angry Koala"
+  },
+  "dependencies": {
+    "com.angrykoala.pooling": "2.0.0",
+    "com.angrykoala.services": "2.0.0"
+  }
+}

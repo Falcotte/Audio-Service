@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee2fb7f4492ef45806f9ca944f52f8, type: 3}
+  m_Name: Explosion
+  m_EditorClassIdentifier: AngryKoala.Audio::AngryKoala.Audio.AudioCue
+  _clips:
+  - {fileID: 8300000, guid: 2ede7560907f63b45aa9c5dbf951be77, type: 3}
+  _channel: 2
+  _volume: 1
+  _volumeVariation: 0.15
+  _pitch: 1
+  _pitchVariation: 0.1
+  _loop: 0
+  _spatialBlend: 1
+  _minimumDistance: 2
+  _maximumDistance: 40
+  _ignorePause: 0
+  _maximumInstances: 0
+  _minimumInterval: 0
